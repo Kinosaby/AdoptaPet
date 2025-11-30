@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto - AdoptaPet</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">AdoptaPet</div>
+            <div class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="pets.html">Mascotas</a>
+                <a href="favorites.html">Favoritos</a>
+                <a href="blog.html">Blog</a>
+                <a href="donate.html">Donar</a>
+                <a href="contact.html">Contacto</a>
+                <a href="about.html">Muro De Adopcion</a>
+            </div>
+            <div class="auth-buttons" id="authButtons">
+                <button class="login" onclick="location.href='login.html'">Iniciar Sesión</button>
+                <button onclick="location.href='register.html'">Registro</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Contáctanos</h1>
+            <p>¿Tienes alguna pregunta o comentario? No dudes en escribirnos.</p>
+        </section>
+
+        <section class="contact-form">
+            <h2>Enviar un mensaje</h2>
+            <form id="contactForm">
+                <input type="text" id="contactName" placeholder="Nombre completo" required>
+                <input type="email" id="contactEmail" placeholder="Correo electrónico" required>
+                <textarea id="contactMessage" placeholder="Escribe tu mensaje aquí..." required></textarea>
+                <button type="submit">Enviar Mensaje</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AdoptaPet. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="js/form-validator.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. LÓGICA DE SESIÓN ---
+            fetch('session_status.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        const authContainer = document.getElementById('authButtons');
+                        if(authContainer) {
+                            authContainer.innerHTML = `
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-weight:bold; color:#333;">Hola, ${data.nombre}</span>
+                                    <button onclick="location.href='logout.php'" style="background-color:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
+                                        <i class="fas fa-sign-out-alt"></i> Salir
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                })
+                .catch(error => console.error('Error sesión:', error));
+
+            // --- 2. LÓGICA DEL FORMULARIO DE CONTACTO ---
+            const form = document.getElementById('contactForm');
+
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+
+                    const name = document.getElementById('contactName').value.trim();
+                    const email = document.getElementById('contactEmail').value.trim();
+                    const message = document.getElementById('contactMessage').value.trim();
+
+                    if (!name || !email || !message) {
+                        alert("Por favor llena todos los campos.");
+                        return;
+                    }
+
+                    fetch("send_contact.php", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: `name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&message=${encodeURIComponent(message)}`
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            alert("¡Mensaje enviado con éxito! 📩");
+                            form.reset();
+                        } else {
+                            alert("Hubo un problema al enviar el mensaje ❌");
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Error:", err);
+                        alert("Error de servidor.");
+                    });
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>

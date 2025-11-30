@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donar - AdoptaPet</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">AdoptaPet</div>
+            <div class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="pets.html">Mascotas</a>
+                <a href="favorites.html">Favoritos</a>
+                <a href="blog.html">Blog</a>
+                <a href="donate.html">Donar</a>
+                <a href="contact.html">Contacto</a>
+                <a href="about.html">Muro De Adopcion</a>
+            </div>
+            <div class="auth-buttons" id="authButtons">
+                <button class="login" onclick="location.href='login.html'">Iniciar Sesión</button>
+                <button onclick="location.href='register.html'">Registro</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Ayúdanos a seguir salvando vidas</h1>
+            <p>Tu donación nos permite rescatar, cuidar y encontrar un hogar para más animales.</p>
+        </section>
+
+        <section class="donation-form">
+            <h2>Realizar una donación</h2>
+            <form id="donationForm">
+                <div class="donation-amount">
+                    <button type="button" class="amount-btn" data-amount="10">$10</button>
+                    <button type="button" class="amount-btn" data-amount="25">$25</button>
+                    <button type="button" class="amount-btn" data-amount="50">$50</button>
+                    <button type="button" class="amount-btn" data-amount="100">$100</button>
+                </div>
+                <input type="number" id="donationCustom" placeholder="Otra cantidad" min="1" step="0.01">
+                <input type="text" id="donationName" placeholder="Nombre completo" required>
+                <input type="email" id="donationEmail" placeholder="Correo electrónico" required>
+                <button type="submit">Donar</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AdoptaPet. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="js/form-validator.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. VERIFICAR SESIÓN CON PHP ---
+            fetch('session_status.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        const authContainer = document.getElementById('authButtons');
+                        if(authContainer) {
+                            authContainer.innerHTML = `
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-weight:bold; color:#333;">Hola, ${data.nombre}</span>
+                                    <button onclick="location.href='logout.php'" style="background-color:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
+                                        <i class="fas fa-sign-out-alt"></i> Salir
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                })
+                .catch(error => console.error('Error sesión:', error));
+            // ---------------------------
+
+            // --- 2. LÓGICA DEL FORMULARIO DE DONACIÓN ---
+            const form = document.getElementById('donationForm');
+            const amountBtns = document.querySelectorAll('.amount-btn');
+            const customInput = document.getElementById('donationCustom');
+            let selectedAmount = null;
+
+            // Botones de cantidad
+            amountBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    amountBtns.forEach(b => b.style.background = ''); // Limpiar estilos previos
+                    btn.style.background = '#ff7f50'; // Marcar seleccionado
+                    selectedAmount = parseFloat(btn.dataset.amount);
+                    customInput.value = ''; // Limpiar input manual si se selecciona botón
+                });
+            });
+
+            // Input de cantidad manual
+            customInput.addEventListener('input', (e) => {
+                amountBtns.forEach(b => b.style.background = ''); // Desmarcar botones
+                selectedAmount = null;
+            });
+
+            // Enviar formulario
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const customAmount = parseFloat(customInput.value);
+                const finalAmount = selectedAmount || customAmount;
+                const name = document.getElementById('donationName').value.trim();
+                const email = document.getElementById('donationEmail').value.trim();
+                
+                // Validar Monto
+                if (!finalAmount || finalAmount <= 0) {
+                    alert('Por favor selecciona o ingresa una cantidad válida');
+                    return;
+                }
+                
+                // Validar Datos (Usando FormValidator si existe)
+                if (typeof FormValidator !== 'undefined') {
+                    // Validamos nombre (asegúrate que tu validador acepte espacios para nombres completos)
+                    if (FormValidator.validateName && !FormValidator.validateName(name)) { 
+                        alert('Por favor ingresa un nombre válido'); 
+                        return; 
+                    }
+                    if (FormValidator.validateEmail && !FormValidator.validateEmail(email)) { 
+                        alert('Por favor ingresa un correo válido'); 
+                        return; 
+                    }
+                } else {
+                    // Validación manual de respaldo por si falla la carga del script
+                    if(name.length < 3) { alert('Nombre muy corto'); return; }
+                    if(!email.includes('@')) { alert('Email inválido'); return; }
+                }
+                
+                // Simulación de éxito
+                alert(`¡Gracias por tu donación de $${finalAmount.toFixed(2)}! Tu apoyo es invaluable.`);
+                
+                // Reiniciar formulario
+                form.reset();
+                amountBtns.forEach(b => b.style.background = '');
+                selectedAmount = null;
+            });
+        });
+    </script>
+</body>
+</html>

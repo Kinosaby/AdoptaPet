@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Mascotas</title>
+    <link rel="stylesheet" href="css/admin-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="logo">AdoptaPet</div>
+            <nav class="admin-nav">
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="pets.html" class="active"><i class="fas fa-paw"></i> Mascotas</a>
+                <a href="#"><i class="fas fa-file-alt"></i> Solicitudes</a>
+                <a href="#"><i class="fas fa-blog"></i> Blog</a>
+                <a href="#"><i class="fas fa-cog"></i> Configuración</a>
+            </nav>
+            <div class="logout-section">
+                <a href="index.html"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="admin-header">
+                <h2>Mascotas</h2>
+                <div class="admin-user">
+                    <span>Admin</span>
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </header>
+
+            <div class="toolbar">
+                <div class="search-filter">
+                    <input type="text" placeholder="Buscar mascota...">
+                    <button>Buscar</button>
+                </div>
+                <button class="add-pet-btn">Añadir Mascota</button>
+            </div>
+
+            <div class="pets-table-container">
+                <table class="pets-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox"></th>
+                            <th>Nombre</th>
+                            <th>Especie</th>
+                            <th>Raza</th>
+                            <th>Edad</th>
+                            <th>Género</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pets-table-body">
+                        <!-- Pet rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Pet Modal -->
+    <div id="pet-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-title">Añadir Mascota</h2>
+            <form id="pet-form">
+                <input type="hidden" id="pet-id">
+                <input type="text" id="name" placeholder="Nombre" required>
+                <input type="text" id="species" placeholder="Especie" required>
+                <input type="text" id="breed" placeholder="Raza" required>
+                <input type="text" id="age" placeholder="Edad" required>
+                <input type="text" id="gender" placeholder="Género" required>
+                <input type="text" id="size" placeholder="Tamaño" required>
+                <textarea id="description" placeholder="Descripción" required></textarea>
+                <input type="text" id="image" placeholder="URL de la imagen" required>
+                <button type="submit">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/js/all.min.js"></script>
+    <script src="../js/admin-pets.js"></script>
+</body>
+</html>

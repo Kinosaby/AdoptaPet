@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosotros - AdoptaPet</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<header>
+    <nav>
+        <div class="logo">AdoptaPet</div>
+        <div class="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="pets.html">Mascotas</a>
+            <a href="favorites.html">Favoritos</a>
+            <a href="blog.html">Blog</a>
+            <a href="donate.html">Donar</a>
+            <a href="contact.html">Contacto</a>
+            <a href="about.html">Muro De Adopcion</a>
+        </div>
+        <div class="auth-buttons" id="authButtons">
+            <button class="login" onclick="location.href='login.html'">Iniciar Sesión</button>
+            <button onclick="location.href='register.html'">Registro</button>
+        </div>
+    </nav>
+</header>
+<main>
+<section class="toggle-section">
+    <button id="toggleFormBtn" class="toggle-btn">➕ Adopción (Crear Publicación)</button>
+</section>
+<section id="createPetSection" class="create-pet-section" style="display:none;">
+    <h2>Crear Nueva Publicación</h2>
+    <form id="petForm" class="pet-form">
+        <div class="form-group"><label>Nombre de la mascota:</label><input type="text" id="petName" required></div>
+        <div class="form-group"><label>Especie:</label><select id="petSpecies" required><option value="Perro">Perro</option><option value="Gato">Gato</option></select></div>
+        <div class="form-group"><label>Raza:</label><input type="text" id="petBreed" required></div>
+        <div class="form-group"><label>Edad:</label><select id="petAge" required><option value="Cachorro">Cachorro</option><option value="Adulto">Adulto</option><option value="Senior">Senior</option></select></div>
+        <div class="form-group"><label>Color:</label><input type="text" id="petColor" required></div>
+        <div class="form-group"><label>Número de chip / ID:</label><input type="text" id="petChip"></div>
+        <div class="form-group"><label>Descripción:</label><textarea id="petDescription" rows="3"></textarea></div>
+        <div class="form-group"><label>Subir imagen:</label><input type="file" id="petImage" accept="image/*" required></div>
+        <div class="form-group"><label>Estado:</label><select id="petStatus"><option value="disponible">Disponible</option><option value="adoptado">Adoptado</option></select></div>
+        <button type="submit" class="crear-btn">Publicar Mascota</button>
+    </form>
+</section>
+<section class="pets-adoption">
+    <h2 class="section-title">Mascotas Publicadas</h2>
+    <div id="petsContainer" class="pets-grid"></div>
+</section>
+</main>
+<div id="qrModal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000;">
+    <div class="modal-content" style="background:#fff; padding:20px; border-radius:12px; width:320px; text-align:center; position:relative; z-index:1001; animation: fadeIn .2s ease-in-out;">
+        <span onclick="closeQRModal()" style="position:absolute; right:15px; top:10px; font-size:22px; cursor:pointer;">&times;</span>
+        <h2 id="qrPetName"></h2>
+        <img id="qrPetImage" style="width:120px; border-radius:10px; margin-bottom:15px;">
+        <div id="qrContainer" style="margin:15px 0;"></div>
+        <button onclick="downloadQR()" style="padding:10px 20px; background:#007bff; color:#fff; border:none; border-radius:8px; cursor:pointer;">Descargar QR</button>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    fetch('session_status.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.logged_in) {
+                const authContainer = document.getElementById('authButtons');
+                if(authContainer) {
+                    authContainer.innerHTML = `
+                        <span style="font-weight:bold; margin-right:10px; color:#333;">Hola, ${data.nombre}</span>
+                        <button onclick="location.href='logout.php'" style="background-color:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </button>
+                    `;
+                }
+            }
+        });
+    const toggleBtn = document.getElementById("toggleFormBtn");
+    const formSection = document.getElementById("createPetSection");
+    const petForm = document.getElementById("petForm");
+    const petsContainer = document.getElementById("petsContainer");
+
+    toggleBtn.addEventListener("click", () => {
+        if (formSection.style.display === "none") {
+            formSection.style.display = "block";
+            toggleBtn.textContent = "➖ Ocultar formulario de adopción";
+        } else {
+            formSection.style.display = "none";
+            toggleBtn.textContent = "➕ Adopción (Crear Publicación)";
+        }
+    });
+    function loadPublications() {
+        petsContainer.innerHTML = "";
+        const savedPets = JSON.parse(localStorage.getItem("pets")) || [];
+        const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+        savedPets.forEach((pet) => {
+            const card = document.createElement("div");
+            card.classList.add("pet-card");
+            const heartActiveClass = favorites.includes(pet.id) ? "active" : "";
+            card.innerHTML = `
+                <div class="favorite-icon ${heartActiveClass}" data-id="${pet.id}"><i class="fa-solid fa-heart"></i></div>
+                <button class="delete-post-btn" data-id="${pet.id}"><i class="fa-solid fa-trash"></i></button>
+                <div class="card-click" data-id="${pet.id}">
+                    <img src="${pet.image}" alt="Mascota">
+                    <h3>${pet.name}</h3>
+                    <p><strong>Raza:</strong> ${pet.breed}</p>
+                    <p><strong>Edad:</strong> ${pet.age}</p>
+                </div>
+                <button class="adopt-btn ${pet.status === 'disponible' ? 'disponible' : 'no-disponible'}" data-id="${pet.id}">
+                    ${pet.status === 'disponible' ? 'Disponible' : 'Adoptado'}
+                </button>
+            `;
+            petsContainer.appendChild(card);
+        });
+        addStatusListeners(); addFavoriteListeners(); addDeleteListeners(); addQRListeners();
+    }
+    function addQRListeners() {
+        document.querySelectorAll(".card-click").forEach(card => {
+            card.addEventListener("click", (e) => {
+                e.stopPropagation(); e.preventDefault();
+                const id = card.getAttribute("data-id");
+                const pets = JSON.parse(localStorage.getItem("pets")) || [];
+                const pet = pets.find(p => p.id === id);
+                if (pet) openQRModal(pet);
+            });
+        });
+    }
+    function openQRModal(pet) {
+        document.getElementById("qrPetName").textContent = pet.name;
+        document.getElementById("qrPetImage").src = pet.image;
+        const qrContainer = document.getElementById("qrContainer");
+        qrContainer.innerHTML = "";
+        const qrData = JSON.stringify({ id: pet.id, nombre: pet.name, especie: pet.species, raza: pet.breed, edad: pet.age, color: pet.color, chip: pet.chip, estado: pet.status });
+        new QRCode(qrContainer, { text: qrData, width: 200, height: 200 });
+        document.getElementById("qrModal").style.display = "flex";
+    }
+    function addDeleteListeners() {
+        document.querySelectorAll(".delete-post-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = btn.getAttribute("data-id");
+                let pets = JSON.parse(localStorage.getItem("pets")) || [];
+                pets = pets.filter(p => p.id !== id);
+                localStorage.setItem("pets", JSON.stringify(pets));
+                loadPublications();
+            });
+        });
+    }
+    function addStatusListeners() {
+        document.querySelectorAll(".adopt-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = btn.getAttribute("data-id");
+                let pets = JSON.parse(localStorage.getItem("pets")) || [];
+                pets = pets.map(p => {
+                    if (p.id === id) { p.status = p.status === "disponible" ? "adoptado" : "disponible"; }
+                    return p;
+                });
+                localStorage.setItem("pets", JSON.stringify(pets));
+                loadPublications();
+            });
+        });
+    }
+    function addFavoriteListeners() {
+        document.querySelectorAll(".favorite-icon").forEach(heart => {
+            heart.addEventListener("click", () => {
+                const id = heart.getAttribute("data-id");
+                let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+                if (favorites.includes(id)) { favorites = favorites.filter(f => f !== id); heart.classList.remove("active"); } 
+                else { favorites.push(id); heart.classList.add("active"); }
+                localStorage.setItem("favorites", JSON.stringify(favorites));
+            });
+        });
+    }
+    petForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const imageFile = document.getElementById("petImage").files[0];
+        if (!imageFile) { alert("Por favor sube una imagen."); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const newPet = {
+                id: String(Date.now()),
+                name: document.getElementById("petName").value,
+                species: document.getElementById("petSpecies").value,
+                breed: document.getElementById("petBreed").value,
+                age: document.getElementById("petAge").value,
+                color: document.getElementById("petColor").value,
+                chip: document.getElementById("petChip").value,
+                description: document.getElementById("petDescription").value,
+                status: document.getElementById("petStatus").value,
+                image: reader.result
+            };
+            let pets = JSON.parse(localStorage.getItem("pets")) || [];
+            pets.push(newPet);
+            localStorage.setItem("pets", JSON.stringify(pets));
+            loadPublications();
+            petForm.reset();
+        };
+        reader.readAsDataURL(imageFile);
+    });
+
+    loadPublications();
+});
+function closeQRModal() { document.getElementById("qrModal").style.display = "none"; }
+function downloadQR() {
+    let img = document.querySelector("#qrContainer img");
+    if (!img) {
+        const canvas = document.querySelector("#qrContainer canvas");
+        if (canvas) { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = "codigo_qr.png"; a.click(); return; }
+        alert("QR no encontrado."); return;
+    }
+    const a = document.createElement("a"); a.href = img.src; a.download = "codigo_qr.png"; a.click();
+}
+</script>
+<footer><p>&copy; 2025 AdoptaPet. Todos los derechos reservados.</p></footer>
+</body>
+</html>

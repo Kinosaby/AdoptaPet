@@ -1,0 +1,55 @@
+.search-filter {
+    margin-bottom: 4rem;
+}
+
+.pets-grid {
+    padding-bottom: 4rem;
+}
+
+.favorite-btn.active {
+    background-color: var(--accent-color);
+    color: var(--white);
+}
+.details-btn {
+    width: 100%;
+    background: #1e88e5;
+    color: white;
+    padding: 10px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(30, 136, 229, 0.3);
+}
+
+.details-btn:hover {
+    background: #1565c0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(21, 101, 192, 0.4);
+}
+
+.details-btn:active {
+    transform: scale(0.97);
+}
+
+/* === SOLUCIÓN TOTAL: CARDS ULTRA PEGADOS === */
+.pets-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 180px) !important;
+    justify-content: center !important;
+    align-items: start !important;
+    gap: 100px !important; /* Cambia 8 por 4 si quieres pegadísimos */
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.pet-card {
+    width: 270px !important;
+    margin: 0 !important;
+    padding: 10px !important;
+}
+
+

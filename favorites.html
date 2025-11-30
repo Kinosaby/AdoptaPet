@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Mascotas Favoritas</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">AdoptaPet</div>
+            <div class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="pets.html">Mascotas</a>
+                <a href="favorites.html">Favoritos</a>
+                <a href="blog.html">Blog</a>
+                <a href="donate.html">Donar</a>
+                <a href="contact.html">Contacto</a>
+                <a href="about.html">Muro De Adopcion</a>
+            </div>
+            <div class="auth-buttons" id="authButtons">
+                <button class="login" onclick="location.href='login.html'">Iniciar Sesión</button>
+                <button onclick="location.href='register.html'">Registro</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Mis Mascotas Favoritas</h1>
+            <p>Aquí puedes encontrar las mascotas que has guardado.</p>
+        </section>
+
+        <section class="pets-grid" id="favorites-grid">
+            </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AdoptaPet. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="js/favorites-manager.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- 1. LÓGICA DE SESIÓN ---
+            fetch('session_status.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        const authContainer = document.getElementById('authButtons');
+                        if(authContainer) {
+                            authContainer.innerHTML = `
+                                <span style="font-weight:bold; margin-right:10px; color:#333;">Hola, ${data.nombre}</span>
+                                <button onclick="location.href='logout.php'" style="background-color:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
+                                    <i class="fas fa-sign-out-alt"></i> Salir
+                                </button>
+                            `;
+                        }
+                    }
+                });
+            // ---------------------------
+
+            const container = document.getElementById("favorites-grid");
+
+            function renderFavorites() {
+                const favPets = favoritesManager.getFavoritePets();
+                container.innerHTML = "";
+
+                if (favPets.length === 0) {
+                    container.innerHTML = `<p style="text-align:center; width:100%; grid-column: 1/-1;">No tienes mascotas favoritas aún.</p>`;
+                    return;
+                }
+
+                favPets.forEach(pet => {
+                    const card = document.createElement("div");
+                    card.classList.add("pet-card");
+
+                    card.innerHTML = `
+                        <img src="${escapeHtml(pet.image)}" alt="${escapeHtml(pet.name)}">
+                        <h3>${escapeHtml(pet.name)}</h3>
+                        <p><strong>Raza:</strong> ${escapeHtml(pet.breed)}</p>
+                        <p><strong>Edad:</strong> ${escapeHtml(pet.age)}</p>
+                        <button class="remove-fav-btn" data-id="${pet.id}">Quitar de favoritos</button>
+                    `;
+                    container.appendChild(card);
+                });
+                addRemoveListeners();
+            }
+            function addRemoveListeners() {
+                const removeBtns = document.querySelectorAll(".remove-fav-btn");
+                removeBtns.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const id = btn.getAttribute("data-id");
+                        favoritesManager.removeFavorite(id);
+                        renderFavorites();
+                    });
+                });
+            }
+            function escapeHtml(str) {
+                if (!str && str !== 0) return "";
+                return String(str)
+                    .replaceAll("&", "&amp;")
+                    .replaceAll("<", "&lt;")
+                    .replaceAll(">", "&gt;")
+                    .replaceAll('"', "&quot;")
+                    .replaceAll("'", "&#039;");
+            }
+            favoritesManager.subscribe(renderFavorites);
+            renderFavorites();
+        });
+    </script>
+</body>
+</html>

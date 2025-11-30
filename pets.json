@@ -1,0 +1,43 @@
+
+[
+  {
+    "id": 1,
+    "name": "Luna",
+    "species": "Perro",
+    "breed": "Mestizo",
+    "age": "Cachorro",
+    "gender": "Hembra",
+    "image": "assets/images/dog1.jpg",
+    "description": "Luna es una cachorra juguetona y cariñosa que busca un hogar lleno de amor. Le encanta correr por el parque y jugar con otros perros."
+  },
+  {
+    "id": 2,
+    "name": "Simba",
+    "species": "Gato",
+    "breed": "Común Europeo",
+    "age": "Adulto",
+    "gender": "Macho",
+    "image": "assets/images/cat1.jpg",
+    "description": "Simba es un gato tranquilo y mimoso que disfruta de largas siestas al sol. Es el compañero perfecto para una persona tranquila."
+  },
+  {
+    "id": 3,
+    "name": "Rocky",
+    "species": "Perro",
+    "breed": "Labrador Retriever",
+    "age": "Adulto",
+    "gender": "Macho",
+    "image": "assets/images/dog2.jpg",
+    "description": "Rocky es un perro enérgico y leal que necesita un dueño activo. Le encanta nadar, correr y jugar a la pelota."
+  },
+  {
+    "id": 4,
+    "name": "Nala",
+    "species": "Gato",
+    "breed": "Siamés",
+    "age": "Cachorro",
+    "gender": "Hembra",
+    "image": "assets/images/cat2.jpg",
+    "description": "Nala es una gatita curiosa y juguetona que siempre está explorando. Le encanta jugar con juguetes y acurrucarse en el regazo de su dueño."
+  }
+]

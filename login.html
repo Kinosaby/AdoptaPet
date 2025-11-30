@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdoptaPet - Iniciar Sesión</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <script src="js/form-validator.js"></script>
+    <header>
+        <nav>
+            <div class="logo">AdoptaPet</div>
+            <div class="nav-links">
+                <a href="index.html">Inicio</a>
+                <a href="pets.html">Mascotas</a>
+                <a href="favorites.html">Favoritos</a>
+                <a href="blog.html">Blog</a>
+                <a href="donate.html">Donar</a>
+                <a href="contact.html">Contacto</a>
+                <a href="about.html">Muro De Adopcion</a>
+            </div>
+            <div class="auth-buttons">
+                <button class="login" onclick="location.href='login.html'">Iniciar Sesión</button>
+                <button onclick="location.href='register.html'">Registro</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="auth-page">
+            <div class="auth-container">
+                <div class="auth-welcome">
+                    <div class="auth-welcome-content">
+                        <i class="fas fa-paw welcome-icon"></i>
+                        <h1>¡Bienvenido de nuevo!</h1>
+                        <p>Inicia sesión para encontrar a tu compañero perfecto</p>
+                    </div>
+                </div>
+                <div class="auth-form-wrapper">
+                    <form id="loginForm" class="auth-form">
+                        <h2>Iniciar Sesión</h2>
+                        <div class="form-group">
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" name="email" placeholder="Correo electrónico" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-icon-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" name="password" placeholder="Contraseña" required>
+                                <button type="button" class="toggle-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox">
+                                <span>Recordarme</span>
+                            </label>
+                            <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <span>Iniciar Sesión</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <div class="social-login">
+                            <p>O inicia sesión con</p>
+                            <div class="social-buttons">
+                                <button type="button" class="social-btn google"><i class="fab fa-google"></i></button>
+                                <button type="button" class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                                <button type="button" class="social-btn apple"><i class="fab fa-apple"></i></button>
+                            </div>
+                        </div>
+                        <p class="auth-links">
+                            ¿No tienes cuenta? <a href="register.html">Regístrate aquí</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 AdoptaPet. Todos los derechos reservados.</p>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.querySelector('.toggle-password');
+            if(toggleBtn) {
+                toggleBtn.addEventListener('click', function() {
+                    const input = this.previousElementSibling;
+                    const icon = this.querySelector('i');
+                    
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            }
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const emailInput = loginForm.querySelector('input[type="email"]');
+                    const passwordInput = loginForm.querySelector('input[type="password"]');
+                   const email = emailInput.value.trim();
+                    const password = passwordInput.value;
+                    if (typeof FormValidator !== 'undefined' && !FormValidator.validateEmail(email)) {
+                        alert('Por favor ingresa un email válido');
+                        return;
+                    }                  
+                    if (!password) {
+                        alert('Por favor ingresa tu contraseña');
+                        return;
+                    }
+                    const formData = new FormData();
+                    formData.append('email', email);
+                    formData.append('password', password);
+                    fetch('login_usuario.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {                    
+                            window.location.href = 'index.html';
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Ocurrió un error al conectar con el servidor.');
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

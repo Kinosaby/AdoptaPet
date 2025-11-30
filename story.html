@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: #f2f6fc;
+}
+
+.story-frame {
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 25px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.15);
+    border: 8px solid #ffca28;
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #e53935;
+    color: #fff;
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.story-img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.story-title {
+    margin-top: 20px;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.story-text {
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+.delete-btn {
+    margin-top: 20px;
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="story-frame">
+
+    <button class="close-btn" onclick="window.location.href='blog.html'">×</button>
+
+    <img id="storyImg" class="story-img">
+    <h2 id="storyTitle" class="story-title"></h2>
+    <p id="storyText" class="story-text"></p>
+
+    <button id="deleteBtn" class="delete-btn" style="display:none">
+        Eliminar historia
+    </button>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+
+document.getElementById("storyImg").src = params.get("image");
+document.getElementById("storyTitle").innerText = params.get("title");
+document.getElementById("storyText").innerText = params.get("text");
+
+const storyId = params.get("id");
+const isUser = params.get("user");
+
+// Si es historia del usuario → mostrar botón eliminar
+if(isUser === "1"){
+    const deleteBtn = document.getElementById("deleteBtn");
+    deleteBtn.style.display = "block";
+
+    deleteBtn.onclick = () => {
+        let stories = JSON.parse(localStorage.getItem("blogStories")) || [];
+        stories = stories.filter(s => s.id != storyId);
+        localStorage.setItem("blogStories", JSON.stringify(stories));
+
+        alert("Historia eliminada.");
+        window.location.href = "blog.html";
+    };
+}
+</script>
+
+</body>
+</html>

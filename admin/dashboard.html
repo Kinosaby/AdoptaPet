@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AdoptaPet</title>
+    <link rel="stylesheet" href="css/admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+</head>
+<body>
+    <script>
+        // Verificar autenticación
+        if (!sessionStorage.getItem('admin-logged-in')) {
+            window.location.href = 'index.html';
+        }
+    </script>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="logo">AdoptaPet Admin</div>
+            <nav class="admin-nav">
+                <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="pets.html"><i class="fas fa-paw"></i> Mascotas</a>
+                <a href="#"><i class="fas fa-users"></i> Adopciones</a>
+                <a href="#"><i class="fas fa-hand-holding-heart"></i> Donaciones</a>
+                <a href="#"><i class="fas fa-cog"></i> Configuración</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="admin-header">
+                <h2>Dashboard</h2>
+                <div class="admin-user">
+                    <span>Admin</span>
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-paw"></i>
+                    <div>
+                        <h3>Total Mascotas</h3>
+                        <p>125</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h3>Adopciones este mes</h3>
+                        <p>12</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <div>
+                        <h3>Donaciones (USD)</h3>
+                        <p>$1,250</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="recent-activity">
+                <h3>Actividad Reciente</h3>
+                <ul>
+                    <li>Nueva solicitud de adopción para "Rocky".</li>
+                    <li>"Luna" ha sido adoptada.</li>
+                    <li>Nueva donación de $50.</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
